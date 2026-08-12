@@ -183,6 +183,10 @@ class UpstashVector(VectorStoreBase):
         Returns:
             List[OutputData]: Search results, or None if sparse/BM25 search is not supported.
         """
+        if filters:
+            for k, v in filters.items():
+                _validate_filter(k, v)
+
         try:
             filters_str = " AND ".join([f"{k} = {self._stringify(v)}" for k, v in filters.items()]) if filters else None
 
