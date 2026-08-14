@@ -186,13 +186,10 @@ class UpstashVector(VectorStoreBase):
         if filters:
             for k, v in filters.items():
                 _validate_filter(k, v)
-        filters_str = (
-            " AND ".join([f"{k} = {self._stringify(v)}" for k, v in filters.items()])
-            if filters
-            else None
-        )
 
         try:
+            filters_str = " AND ".join([f"{k} = {self._stringify(v)}" for k, v in filters.items()]) if filters else None
+
             response = self.client.query(
                 data=query,
                 top_k=top_k,
@@ -296,7 +293,7 @@ class UpstashVector(VectorStoreBase):
             filter=filters_str or "",
             include_metadata=True,
             namespace=self.collection_name,
-            top_k=100,
+            top_k=top_k,
         )
         with query:
             while True:
@@ -306,6 +303,8 @@ class UpstashVector(VectorStoreBase):
                 if not res:
                     break
                 results.extend(res)
+
+        results = results[:top_k]
 
         parsed_result = [
             OutputData(
